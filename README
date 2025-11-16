@@ -1,0 +1,73 @@
+# Subscription Service (Go + PostgreSQL)
+
+A REST service to manage users' online subscriptions.  
+Supports creating subscriptions, listing them, and calculating total cost.
+
+---
+
+##  Technologies
+
+- Go (Golang)
+- PostgreSQL
+- [`github.com/lib/pq`](https://github.com/lib/pq) for PostgreSQL
+- [`github.com/joho/godotenv`](https://github.com/joho/godotenv) for `.env` configuration
+- Standard Go logging
+- Standard Go HTTP server
+
+---
+
+##  Features
+
+1. **Subscription CRUD**  
+   - `POST /subscriptions` — create a subscription  
+   - `GET /subscriptions` — list all subscriptions  
+
+2. **Total subscription cost**  
+   - `GET /subscriptions/total?user_id=<uuid>&service_name=<name>&start=<MM-YYYY>&end=<MM-YYYY>`
+
+---
+
+## 🗂 Project Structure
+├── cmd/main.go
+├── internal/config/config.go
+├── internal/model/subscription.go
+├── internal/repository/subscription_repo.go
+├── internal/handler/subscription_handler.go
+├── .env
+├── README.md
+
+##  Setup
+
+1. Copy `.env` and configure your PostgreSQL connection:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=<your_password>
+DB_NAME=subscriptions_db
+SERVER_PORT=8080
+
+Install dependencies:
+
+go get github.com/lib/pq
+go get github.com/joho/godotenv
+
+
+Create the database and table (via psql):
+
+CREATE DATABASE subscriptions_db;
+
+\c subscriptions_db
+
+CREATE TABLE subscriptions (
+    id SERIAL PRIMARY KEY,
+    service_name VARCHAR(255) NOT NULL,
+    price INT NOT NULL,
+    user_id UUID NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE
+);
+
+ Run the server
+go run cmd/main.go
